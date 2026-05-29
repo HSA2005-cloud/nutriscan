@@ -179,7 +179,7 @@
 
         if (!stream) {
             console.error("All camera constraints failed:", error);
-            cameraStatus.querySelector(".camera-status-icon").textContent = "❌";
+            cameraStatus.querySelector(".camera-status-icon").innerHTML = '<svg viewBox="0 0 48 48" width="48" height="48" fill="none"><circle cx="24" cy="24" r="20" stroke="var(--danger)" stroke-width="2"/><path d="M16 16l16 16M32 16L16 32" stroke="var(--danger)" stroke-width="2.5" stroke-linecap="round"/></svg>';
             cameraStatus.querySelector("p").textContent =
                 "Camera access denied or unavailable. Please check permissions.";
             return;
@@ -216,7 +216,7 @@
 
         } catch (err) {
             console.error("Stream assignment error:", err);
-            cameraStatus.querySelector(".camera-status-icon").textContent = "❌";
+            cameraStatus.querySelector(".camera-status-icon").innerHTML = '<svg viewBox="0 0 48 48" width="48" height="48" fill="none"><circle cx="24" cy="24" r="20" stroke="var(--danger)" stroke-width="2"/><path d="M16 16l16 16M32 16L16 32" stroke="var(--danger)" stroke-width="2.5" stroke-linecap="round"/></svg>';
             cameraStatus.querySelector("p").textContent = "Error initializing camera stream.";
         }
     }
@@ -277,7 +277,7 @@
         showPanel("loading");
         scanOverlay.classList.remove("hidden");
         confirmBtn.disabled = true;
-        confirmBtn.querySelector(".btn-label").textContent = "⏳ Scanning...";
+        confirmBtn.querySelector(".btn-label").textContent = "Scanning...";
         confirmBtn.classList.add("scanning");
 
         socket.emit("detect_frame", { image: stagedImage });
@@ -294,9 +294,9 @@
                 clearInterval(cooldownTimer);
                 cooldownTimer = null;
                 confirmBtn.disabled = false;
-                confirmBtn.querySelector(".btn-label").textContent = "✅ Confirm & Scan";
+                confirmBtn.querySelector(".btn-label").textContent = "Confirm & Scan";
             } else {
-                confirmBtn.querySelector(".btn-label").textContent = `⏳ Wait ${left}s`;
+                confirmBtn.querySelector(".btn-label").textContent = `Wait ${left}s`;
             }
         }, 500);
     }
@@ -305,7 +305,7 @@
         isDetecting = false;
         scanOverlay.classList.add("hidden");
         confirmBtn.classList.remove("scanning");
-        confirmBtn.querySelector(".btn-label").textContent = "✅ Confirm & Scan";
+        confirmBtn.querySelector(".btn-label").textContent = "Confirm & Scan";
         confirmBtn.disabled = false;
 
         if (data.error) {
@@ -687,10 +687,10 @@
             clearInterval(autoScanInterval);
             autoScanInterval = null;
             autoDetectBtn.classList.remove("active");
-            autoDetectBtn.querySelector(".btn-label").textContent = "🔄 Auto Scan";
+            autoDetectBtn.querySelector(".btn-label").textContent = "Auto Scan";
         } else {
             autoDetectBtn.classList.add("active");
-            autoDetectBtn.querySelector(".btn-label").textContent = "⏹️ Stop Auto";
+            autoDetectBtn.querySelector(".btn-label").textContent = "Stop Auto";
             startDetection(); // run once immediately
             autoScanInterval = setInterval(() => {
                 if (!isDetecting) startDetection();

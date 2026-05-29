@@ -3,42 +3,42 @@
 
 :root {
     /* Backgrounds */
-    --bg: #F4F2FD;
+    --bg: #F7F7F7;
     --surface: #FFFFFF;
-    --surface-2: #F5F3FF;
-    --surface-3: #EDE9FA;
+    --surface-2: #EEEEEE;
+    --surface-3: #DDDDDD;
 
-    /* Purple scale */
-    --purple-50: #F5F3FF;
-    --purple-100: #EDE9FA;
-    --purple-200: #DDD6FE;
-    --purple-400: #A78BFA;
-    --purple-500: #8B5CF6;
-    --purple-600: #7C3AED;
-    --purple-700: #6D28D9;
-    --purple-900: #4C1D95;
+    /* Grayscale scale */
+    --neutral-50: #F9F9F9;
+    --neutral-100: #F3F3F3;
+    --neutral-200: #E5E5E5;
+    --neutral-400: #A3A3A3;
+    --neutral-500: #737373;
+    --neutral-600: #525252;
+    --neutral-700: #404040;
+    --neutral-900: #171717;
 
     /* UI Tokens */
-    --border: rgba(139, 92, 246, 0.15);
-    --border-hover: rgba(139, 92, 246, 0.3);
-    --text: #0F0A1E;
-    --text-muted: #9CA3AF;
-    --text-dim: #4B4565;
-    --accent: #7C3AED;
-    --accent-glow: rgba(124, 58, 237, 0.35);
-    --accent-2: #8B5CF6;
+    --border: rgba(0, 0, 0, 0.08);
+    --border-hover: rgba(0, 0, 0, 0.16);
+    --text: #111111;
+    --text-muted: #767676;
+    --text-dim: #444444;
+    --accent: #000000;
+    --accent-glow: rgba(0, 0, 0, 0.06);
+    --accent-2: #2D2D2D;
     --danger: #ef4444;
     --warning: #f59e0b;
 
     /* Geometry */
-    --shadow-card: 0 4px 24px rgba(109, 40, 217, 0.08);
-    --shadow-hover: 0 8px 40px rgba(109, 40, 217, 0.15);
-    --radius: 16px;
-    --radius-sm: 10px;
-    --radius-xs: 6px;
+    --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.03);
+    --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.06);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-xs: 4px;
     --font: 'Inter', -apple-system, sans-serif;
     --mono: 'JetBrains Mono', monospace;
-    --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 html { font-size: 16px; scroll-behavior: smooth; }
@@ -66,20 +66,20 @@ body {
 }
 .orb-1 {
     width: 600px; height: 600px;
-    background: var(--purple-200);
+    background: radial-gradient(circle, rgba(220, 220, 220, 0.25) 0%, rgba(247, 247, 247, 0) 70%);
     top: -200px; left: -100px;
     animation-duration: 25s;
 }
 .orb-2 {
     width: 500px; height: 500px;
-    background: var(--purple-100);
+    background: radial-gradient(circle, rgba(230, 230, 230, 0.3) 0%, rgba(247, 247, 247, 0) 70%);
     bottom: -150px; right: -100px;
     animation-duration: 30s;
     animation-delay: -5s;
 }
 .orb-3 {
     width: 400px; height: 400px;
-    background: var(--purple-400);
+    background: radial-gradient(circle, rgba(210, 210, 210, 0.15) 0%, rgba(247, 247, 247, 0) 70%);
     top: 50%; left: 50%;
     transform: translate(-50%, -50%);
     animation-duration: 22s;
@@ -108,7 +108,7 @@ body {
 .logo {
     display: flex; align-items: center; gap: 10px;
 }
-.logo-icon { font-size: 28px; }
+.logo-icon-svg { flex-shrink: 0; }
 .logo-text {
     font-size: 22px; font-weight: 800;
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
@@ -254,13 +254,13 @@ body {
     box-shadow: var(--shadow-card);
 }
 .btn-auto:hover:not(:disabled) {
-    border-color: var(--purple-400);
+    border-color: var(--neutral-400);
     background: var(--surface-2);
 }
 .btn-auto.active {
-    border-color: var(--purple-500);
-    background: var(--purple-50);
-    color: var(--purple-600);
+    border-color: var(--neutral-900);
+    background: var(--neutral-900);
+    color: var(--surface);
 }
 
 .btn-retry {
@@ -271,7 +271,7 @@ body {
     margin-top: 12px;
     box-shadow: var(--shadow-card);
 }
-.btn-retry:hover { border-color: var(--purple-400); }
+.btn-retry:hover { border-color: var(--neutral-600); }
 
 /* ── Results Section ──────────────────────────────────────── */
 .results-section {
@@ -306,8 +306,14 @@ body {
     padding: 10px 16px;
     background: var(--surface-2);
     border-radius: var(--radius-xs);
-    font-size: 13px; color: var(--text-muted);
+    font-size: 13px; color: var(--text-dim);
     border: 1px solid var(--border);
+}
+.tip-bullet {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--neutral-600);
+    flex-shrink: 0;
 }
 
 /* Loading */
@@ -318,12 +324,12 @@ body {
 }
 .pulse-core {
     width: 80px; height: 80px; border-radius: 50%;
-    background: linear-gradient(135deg, var(--purple-400), var(--purple-600));
+    background: linear-gradient(135deg, var(--neutral-400), var(--neutral-600));
     animation: pulseGlow 1.5s ease-in-out infinite;
 }
 @keyframes pulseGlow {
-    0%, 100% { transform: scale(1); opacity: 0.8; box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.4); }
-    50% { transform: scale(1.1); opacity: 1; box-shadow: 0 0 40px 20px rgba(139, 92, 246, 0.2); }
+    0%, 100% { transform: scale(1); opacity: 0.8; box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.15); }
+    50% { transform: scale(1.1); opacity: 1; box-shadow: 0 0 40px 20px rgba(0, 0, 0, 0.08); }
 }
 .loading-text { font-size: 18px; font-weight: 600; }
 .loading-state p:last-child { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
@@ -355,9 +361,7 @@ body {
 .result-name {
     font-size: 26px; font-weight: 800;
     margin-bottom: 2px;
-    background: linear-gradient(135deg, var(--text), var(--purple-600));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--text);
 }
 .result-category {
     font-size: 12px; font-weight: 600;
@@ -527,7 +531,7 @@ body {
 
 /* ── Upload Button ────────────────────────────────────────── */
 .btn-upload {
-    background: linear-gradient(135deg, var(--purple-400), var(--purple-500));
+    background: var(--neutral-900);
     color: #FFF;
     box-shadow: var(--shadow-card);
 }
@@ -559,8 +563,8 @@ body {
 }
 .btn-confirm:active:not(:disabled) { transform: translateY(0); }
 .btn-confirm.scanning {
-    background: linear-gradient(135deg, var(--purple-400), var(--purple-600));
-    box-shadow: 0 4px 20px rgba(139, 92, 246, 0.3);
+    background: linear-gradient(135deg, var(--neutral-500), var(--neutral-700));
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 }
 .btn-retake {
     background: var(--surface);
@@ -569,7 +573,7 @@ body {
     box-shadow: var(--shadow-card);
 }
 .btn-retake:hover {
-    border-color: var(--purple-400);
+    border-color: var(--neutral-500);
     background: var(--surface-2);
 }
 

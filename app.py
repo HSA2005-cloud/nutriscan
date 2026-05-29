@@ -147,7 +147,7 @@ def generate_with_fallback(image):
                 [DETECTION_PROMPT, image],
                 generation_config=genai.types.GenerationConfig(
                     temperature=0.1,
-                    max_output_tokens=512,
+                    max_output_tokens=2048,
                 )
             )
             if response and hasattr(response, 'text') and response.text:
