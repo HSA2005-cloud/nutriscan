@@ -39,16 +39,32 @@ else:
     print("   Get a free key at: https://aistudio.google.com/apikey")
 
 # ── Rate Limiting ─────────────────────────────────────────────────────────────
-MIN_REQUEST_INTERVAL = 10  # Minimum seconds between requests per client
+MIN_REQUEST_INTERVAL = 12  # Minimum seconds between requests per client
 client_last_request = {}   # {session_id: timestamp}
 client_processing = {}     # {session_id: bool}
+
+# Global rate limiting — protects against multiple clients exhausting quota
+GLOBAL_MAX_CALLS_PER_MIN = 10
+global_call_timestamps = []  # list of timestamps of recent API calls
+
+def check_global_rate_limit():
+    """Return True if under the global limit, False if exhausted."""
+    now = time.time()
+    # Prune timestamps older than 60 seconds
+    global global_call_timestamps
+    global_call_timestamps = [t for t in global_call_timestamps if now - t < 60]
+    return len(global_call_timestamps) < GLOBAL_MAX_CALLS_PER_MIN
+
+def record_global_call():
+    """Record that an API call was made."""
+    global_call_timestamps.append(time.time())
 
 # ── Response Caching ──────────────────────────────────────────────────────────
 IMAGE_CACHE_MAX = 200
 image_cache = OrderedDict()
 
 # ── Image Optimization ────────────────────────────────────────────────────────
-MAX_IMAGE_SIZE = 720  # Max dimension in pixels — smaller images speed up inference and reduce API load
+MAX_IMAGE_SIZE = 512  # Max dimension — 512px is the sweet spot for Gemini accuracy vs token cost
 
 def optimize_image(image):
     """Resize image to reduce Gemini input token usage dramatically."""
@@ -63,8 +79,10 @@ def optimize_image(image):
     return image
 
 def hash_image(image):
+    """Perceptual hash: downsample to 64x64 + lower quality so similar webcam frames hit cache."""
+    thumb = image.copy().resize((64, 64), Image.LANCZOS)
     buffer = io.BytesIO()
-    image.save(buffer, format="JPEG", quality=85, optimize=True)
+    thumb.save(buffer, format="JPEG", quality=50)
     return hashlib.sha256(buffer.getvalue()).hexdigest()
 
 
@@ -85,46 +103,19 @@ def cache_result(image_hash, result):
 def get_cached_result(image_hash):
     cached = image_cache.get(image_hash)
     return json.loads(json.dumps(cached)) if cached else None
-# ── Prompt Engineering ────────────────────────────────────────────────────────
-DETECTION_PROMPT = """You are a precision food-nutrition analyzer. Analyze this image and follow these rules strictly:
+DETECTION_PROMPT = """Analyze this image for ANY food items — fruits, vegetables, cooked dishes, snacks, beverages, grains, dairy, meat, etc. Return ONLY raw JSON, no markdown.
 
-1. **FOCUS**: Identify ONLY fruits, vegetables, or edible food items in the image. Completely IGNORE all other objects, people, backgrounds, and obstructions.
+If the image shows a DISH or MEAL with multiple ingredients (e.g. a salad, curry, sandwich, pizza, biryani), list EACH visible ingredient/component as a separate item in the "items" array.
 
-2. **BE SPECIFIC**: Distinguish between similar looking fruits (e.g. recognize sweet lime / moosambi vs lemon vs orange vs carrot). Look closely at the texture and shape.
+If food found: {"detected":true,"items":[{"name":"Name","category":"fruit/vegetable/grain/dairy/meat/seafood/beverage/snack/dish/dessert","confidence":0-1,"calories_per_100g":N,"estimated_weight_g":N,"estimated_total_calories":N,"nutrients":{"protein_g":N,"carbs_g":N,"fat_g":N,"fiber_g":N,"sugar_g":N,"vitamin_c_mg":N,"potassium_mg":N},"health_benefits":["b1","b2","b3"],"fun_fact":"fact"}]}
 
-3. **If a fruit or vegetable IS detected**, respond with ONLY valid JSON (no markdown, no code fences):
-{
-  "detected": true,
-  "items": [
-    {
-      "name": "Item Name",
-      "category": "fruit" or "vegetable",
-      "confidence": 0.0 to 1.0,
-      "calories_per_100g": number,
-      "estimated_weight_g": number (estimate from visual size),
-      "estimated_total_calories": number,
-      "nutrients": {
-        "protein_g": number,
-        "carbs_g": number,
-        "fat_g": number,
-        "fiber_g": number,
-        "sugar_g": number,
-        "vitamin_c_mg": number,
-        "potassium_mg": number
-      },
-      "health_benefits": ["benefit1", "benefit2", "benefit3"],
-      "fun_fact": "An interesting fact about this item"
-    }
-  ]
-}
+If no food: {"detected":false,"message":"No food items detected in the image."}
 
-3. **If NO fruit or vegetable is detected**, respond with ONLY:
-{"detected": false, "message": "No fruits or vegetables detected in frame. Please hold a fruit or vegetable in front of the camera."}
-
-4. For estimated_weight_g, make a reasonable visual estimate based on the apparent size in the image. A medium apple is ~180g, a banana ~120g, a tomato ~125g, etc.
-
-5. Return ONLY the JSON. No other text, no markdown formatting, no code fences.
-"""
+Rules:
+- Be specific: distinguish moosambi vs lemon, paneer vs tofu, basmati vs brown rice
+- For dishes: list the main dish AND its key visible ingredients separately (e.g. for a caesar salad: "Caesar Salad" + "Romaine Lettuce" + "Parmesan" + "Croutons")
+- Estimate weight visually (apple~180g, roti~40g, bowl of rice~200g, chicken breast~150g)
+- Return ONLY JSON"""
 
 # ── Intelligent Offline Fallback Classifier ───────────────────────────────────
 # Removed because color-averaging the whole webcam frame (including background)
@@ -132,42 +123,75 @@ DETECTION_PROMPT = """You are a precision food-nutrition analyzer. Analyze this 
 
 # ── Multi-Model Quota Fallback Chain ──────────────────────────────────────────
 def generate_with_fallback(image):
-    """Try to generate content using Gemini with minimal retries to avoid long delays."""
+    """Try to generate content using multiple Gemini models.
+    
+    Each model has its OWN separate quota bucket on the free tier,
+    so if gemini-2.0-flash-lite is exhausted, gemini-2.0-flash may
+    still have quota remaining. We try cheapest models first.
+    """
     models_to_try = [
-        "gemini-2.0-flash-lite",
-        "gemini-1.5-flash"
+        "gemini-2.0-flash-lite",   # cheapest, try first
+        "gemini-2.0-flash",        # slightly more capable
+        "gemini-2.5-flash-lite",   # newer lite model, separate quota
+        "gemini-2.5-flash",        # newest flash, separate quota
     ]
     
     last_err = None
+    retry_wait = None  # seconds to wait if API suggests a retry time
+    
     for model_name in models_to_try:
         try:
             print(f"🔮 Attempting detection with {model_name}...")
-            print("Sending request to Gemini...")
             model = genai.GenerativeModel(model_name)
             response = model.generate_content(
                 [DETECTION_PROMPT, image],
                 generation_config=genai.types.GenerationConfig(
                     temperature=0.1,
-                    max_output_tokens=1024,
+                    max_output_tokens=512,
                 )
             )
-            if response and response.text:
+            if response and hasattr(response, 'text') and response.text:
                 print(f"✅ Success with {model_name}!")
                 return response.text
+            else:
+                print(f"⚠️ {model_name} returned empty response, trying next model...")
+                last_err = RuntimeError(f"{model_name} returned empty response")
+                continue
         except Exception as e:
-            print("\n========== GEMINI ERROR ==========")
-            print(type(e))
-            print(repr(e))
-            print("==================================\n")
-
             err_str = str(e)
             last_err = e
 
             if is_rate_limit_error(e):
-                print(f"⚠️ {model_name} rate limited, trying next available model without waiting...")
+                # Extract retry delay if the API tells us
+                match = re.search(r'retry in ([\d.]+)s', err_str)
+                if match:
+                    retry_wait = float(match.group(1))
+                print(f"⚠️ {model_name} rate limited, trying next model...")
             else:
-                print(f"⚠️ {model_name} failed: {err_str[:80]}...")
+                print(f"⚠️ {model_name} failed: {err_str[:100]}")
             continue
+
+    # If ALL models are rate-limited but API gave a short wait time, do ONE retry
+    if retry_wait and retry_wait <= 30:
+        wait_secs = min(retry_wait + 1, 30)  # add 1s buffer, cap at 30s
+        print(f"⏳ All models exhausted. Waiting {wait_secs:.0f}s for quota reset, then retrying...")
+        time.sleep(wait_secs)
+        # Retry with the first (cheapest) model
+        try:
+            model = genai.GenerativeModel(models_to_try[0])
+            response = model.generate_content(
+                [DETECTION_PROMPT, image],
+                generation_config=genai.types.GenerationConfig(
+                    temperature=0.1,
+                    max_output_tokens=512,
+                )
+            )
+            if response and hasattr(response, 'text') and response.text:
+                print(f"✅ Retry succeeded with {models_to_try[0]}!")
+                return response.text
+        except Exception as e:
+            last_err = e
+            print(f"⚠️ Retry also failed: {str(e)[:100]}")
 
     raise last_err if last_err else RuntimeError("All Gemini models failed")
 
@@ -295,16 +319,51 @@ def handle_detect_frame(data):
             })
             return
 
+        # ── Global rate limit check ──
+        if not check_global_rate_limit():
+            emit("detection_result", {
+                "error": True,
+                "rate_limited": True,
+                "retry_after": 30,
+                "message": "Server is cooling down to protect API quota. Please wait 30 seconds."
+            })
+            return
+
         client_processing[sid] = True
         client_last_request[sid] = now
+        record_global_call()
 
         try:
             result_text = generate_with_fallback(image).strip()
+            print(f"📝 Raw response ({len(result_text)} chars): {result_text[:200]}...")
 
-            # Clean markdown fences if present
+            # Clean markdown fences if present (```json ... ``` or ``` ... ```)
             if result_text.startswith("```"):
+                # Remove first line (```json or ```) and last line (```)
                 lines = result_text.split("\n")
-                result_text = "\n".join(lines[1:-1])
+                result_text = "\n".join(lines[1:])
+                if result_text.rstrip().endswith("```"):
+                    result_text = result_text.rstrip()[:-3].rstrip()
+
+            # If there's still non-JSON text, try to extract the JSON object
+            if not result_text.startswith("{"):
+                start = result_text.find("{")
+                if start != -1:
+                    result_text = result_text[start:]
+            # Trim any trailing text after the JSON closing brace
+            if result_text.startswith("{"):
+                depth = 0
+                end_pos = -1
+                for i, ch in enumerate(result_text):
+                    if ch == "{":
+                        depth += 1
+                    elif ch == "}":
+                        depth -= 1
+                        if depth == 0:
+                            end_pos = i
+                            break
+                if end_pos != -1:
+                    result_text = result_text[:end_pos + 1]
 
             result = json.loads(result_text)
             result["error"] = False
@@ -313,14 +372,26 @@ def handle_detect_frame(data):
             cache_result(image_hash, result)
 
         except Exception as api_err:
-            # IF API EXHAUSTED: return a clear error instead of a bad color guess
-            print(f"🚨 API quota fully exhausted across all models.")
-            emit("detection_result", {
-                "error": True,
-                "rate_limited": True,
-                "retry_after": 60,
-                "message": "Gemini API Quota Exceeded. You have hit the free-tier rate limit. The AI cannot analyze images until the quota resets. Please wait a minute and try again."
-            })
+            if is_rate_limit_error(api_err):
+                print(f"🚨 API quota fully exhausted across all models.")
+                emit("detection_result", {
+                    "error": True,
+                    "rate_limited": True,
+                    "retry_after": 60,
+                    "message": "Gemini API Quota Exceeded. You have hit the free-tier rate limit. The AI cannot analyze images until the quota resets. Please wait a minute and try again."
+                })
+            elif isinstance(api_err, json.JSONDecodeError):
+                print(f"🚨 Gemini returned non-JSON response: {str(api_err)[:100]}")
+                emit("detection_result", {
+                    "error": True,
+                    "message": "AI returned an unexpected response format. Please try again."
+                })
+            else:
+                print(f"🚨 API error: {str(api_err)[:150]}")
+                emit("detection_result", {
+                    "error": True,
+                    "message": f"Detection failed: {str(api_err)[:200]}"
+                })
             return
 
         emit("detection_result", result)

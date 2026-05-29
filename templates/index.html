@@ -36,6 +36,7 @@
             <div class="camera-container">
                 <div class="camera-frame">
                     <video id="webcamFeed" autoplay playsinline muted></video>
+                    <img id="uploadPreview" class="upload-preview hidden" alt="Uploaded food image">
                     <canvas id="captureCanvas" style="display:none;"></canvas>
                     <div class="scan-overlay hidden" id="scanOverlay">
                         <div class="scan-line"></div>
@@ -55,6 +56,10 @@
                     <button class="btn btn-detect" id="detectBtn" disabled>
                         <span class="btn-label">🔍 Detect Calories</span>
                     </button>
+                    <button class="btn btn-upload" id="uploadBtn">
+                        <span class="btn-label">📁 Upload Photo</span>
+                    </button>
+                    <input type="file" id="fileInput" accept="image/*" style="display:none;">
                     <button class="btn btn-auto" id="autoDetectBtn" disabled>
                         <span class="btn-label">🔄 Auto Scan</span>
                     </button>
@@ -64,13 +69,14 @@
 
         <section class="results-section" id="resultsSection">
             <div class="empty-state" id="emptyState">
-                <div class="empty-icon">🥗</div>
+                <div class="empty-icon">🍽️</div>
                 <h2>Ready to Scan</h2>
-                <p>Hold a fruit or vegetable in front of your camera and press <strong>Detect Calories</strong>.</p>
+                <p>Point your camera at any food — fruits, dishes, meals, snacks — or <strong>upload a photo</strong>, then press <strong>Detect Calories</strong>.</p>
                 <div class="tip-cards">
-                    <div class="tip-card"><span>💡</span><span>Hold item steady & close</span></div>
-                    <div class="tip-card"><span>☀️</span><span>Good lighting helps</span></div>
-                    <div class="tip-card"><span>🎯</span><span>AI ignores backgrounds</span></div>
+                    <div class="tip-card"><span>🍛</span><span>Works with dishes &amp; meals too</span></div>
+                    <div class="tip-card"><span>📁</span><span>Upload a photo from gallery</span></div>
+                    <div class="tip-card"><span>☀️</span><span>Good lighting helps accuracy</span></div>
+                    <div class="tip-card"><span>🎯</span><span>AI detects every ingredient</span></div>
                 </div>
             </div>
             <div class="loading-state hidden" id="loadingState">

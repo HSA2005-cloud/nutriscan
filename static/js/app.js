@@ -29,6 +29,11 @@
     const noDetectMessage = $("#noDetectMessage");
     const retryBtn = $("#retryBtn");
 
+    // Upload
+    const uploadBtn = $("#uploadBtn");
+    const fileInput = $("#fileInput");
+    const uploadPreview = $("#uploadPreview");
+
     // History
     const historyPanel = $("#historyPanel");
     const historyList = $("#historyList");
@@ -46,19 +51,47 @@
     let cooldownTimer = null;    // interval for countdown display
     let localNutritionDB = null; // cached database for interactive corrections
 
-    const COOLDOWN_SECS = 10;    // match server-side MIN_REQUEST_INTERVAL
-    const MAX_SEND_SIZE = 1080;   // max image dimension sent to server (higher for better detection accuracy)
+    const COOLDOWN_SECS = 12;    // match server-side MIN_REQUEST_INTERVAL
+    const MAX_SEND_SIZE = 512;    // max image dimension sent to server (matches server-side MAX_IMAGE_SIZE)
 
     // ── Emoji Map ────────────────────────────────────────────
     const foodEmojis = {
+        // Fruits
         apple: "🍎", banana: "🍌", orange: "🍊", lemon: "🍋",
         grape: "🍇", grapes: "🍇", watermelon: "🍉", strawberry: "🍓",
         pineapple: "🍍", mango: "🥭", kiwi: "🥝", avocado: "🥑",
+        pear: "🍐", peach: "🍑", cherry: "🍒", coconut: "🥥",
+        // Vegetables
         tomato: "🍅", carrot: "🥕", corn: "🌽", broccoli: "🥦",
         cucumber: "🥒", potato: "🥔", onion: "🧅", garlic: "🧄",
         pepper: "🌶️", "bell pepper": "🫑", mushroom: "🍄",
-        lettuce: "🥬", spinach: "🥬", pear: "🍐", peach: "🍑",
-        cherry: "🍒", coconut: "🥥", eggplant: "🍆",
+        lettuce: "🥬", spinach: "🥬", eggplant: "🍆",
+        // Grains & Bread
+        rice: "🍚", bread: "🍞", naan: "🫓", roti: "🫓", chapati: "🫓",
+        pasta: "🍝", noodle: "🍜", spaghetti: "🍝", cereal: "🥣",
+        // Meat & Protein
+        chicken: "🍗", meat: "🥩", steak: "🥩", beef: "🥩",
+        bacon: "🥓", egg: "🥚", "fried egg": "🍳",
+        fish: "🐟", shrimp: "🦐", sushi: "🍣", seafood: "🦞",
+        // Dairy
+        cheese: "🧀", butter: "🧈", milk: "🥛", yogurt: "🥛",
+        paneer: "🧀", cream: "🍦",
+        // Dishes
+        pizza: "🍕", burger: "🍔", sandwich: "🥪", taco: "🌮",
+        burrito: "🌯", hotdog: "🌭", fries: "🍟", "french fries": "🍟",
+        salad: "🥗", soup: "🍲", stew: "🍲", curry: "🍛",
+        biryani: "🍛", dal: "🍲", samosa: "🥟", dumpling: "🥟",
+        "fried rice": "🍛", wrap: "🌯", bowl: "🥗",
+        // Desserts & Snacks
+        cake: "🍰", cookie: "🍪", donut: "🍩", doughnut: "🍩",
+        chocolate: "🍫", candy: "🍬", "ice cream": "🍨", pie: "🥧",
+        popcorn: "🍿", pretzel: "🥨", waffle: "🧇", pancake: "🥞",
+        // Beverages
+        coffee: "☕", tea: "🍵", juice: "🧃", smoothie: "🥤",
+        water: "💧", soda: "🥤", wine: "🍷", beer: "🍺",
+        // Condiments
+        honey: "🍯", sauce: "🫙", ketchup: "🫙", oil: "🫒",
+        salt: "🧂",
     };
 
     function getFoodEmoji(name) {
@@ -66,7 +99,7 @@
         for (const [k, v] of Object.entries(foodEmojis)) {
             if (key.includes(k)) return v;
         }
-        return "🥗";
+        return "🍽️";
     }
 
     // ── Socket Setup ─────────────────────────────────────────
@@ -240,6 +273,7 @@
         isDetecting = false;
         scanOverlay.classList.add("hidden");
         detectBtn.classList.remove("scanning");
+        detectBtn.querySelector(".btn-label").textContent = "🔍 Detect Calories";
 
         if (data.error) {
             if (data.rate_limited) {
@@ -441,7 +475,8 @@
     }
 
     function renderResults(items) {
-        resultDisplay.innerHTML = items.map((item) => {
+        // Build individual item cards
+        let html = items.map((item) => {
             const emoji = getFoodEmoji(item.name);
             const n = item.nutrients || {};
             const conf = Math.round((item.confidence || 0.9) * 100);
@@ -487,7 +522,47 @@
                     : ""
                 }
             `;
-        }).join("");
+        }).join('<div class="result-divider"></div>');
+
+        // If multiple items detected, show a meal total summary at the top
+        if (items.length > 1) {
+            const totalCal = items.reduce((sum, i) => sum + Math.round(i.estimated_total_calories || 0), 0);
+            const totalProtein = items.reduce((sum, i) => sum + (i.nutrients?.protein_g || 0), 0);
+            const totalCarbs = items.reduce((sum, i) => sum + (i.nutrients?.carbs_g || 0), 0);
+            const totalFat = items.reduce((sum, i) => sum + (i.nutrients?.fat_g || 0), 0);
+            const totalWeight = items.reduce((sum, i) => sum + (i.estimated_weight_g || 0), 0);
+
+            const mealSummary = `
+                <div class="meal-summary">
+                    <div class="meal-summary-header">
+                        <span class="meal-summary-icon">🍽️</span>
+                        <span class="meal-summary-title">Meal Total — ${items.length} items detected</span>
+                    </div>
+                    <div class="meal-summary-grid">
+                        <div class="meal-stat meal-stat-cal">
+                            <div class="meal-stat-value">${totalCal}</div>
+                            <div class="meal-stat-label">Total Calories</div>
+                        </div>
+                        <div class="meal-stat">
+                            <div class="meal-stat-value">${totalProtein.toFixed(1)}g</div>
+                            <div class="meal-stat-label">Protein</div>
+                        </div>
+                        <div class="meal-stat">
+                            <div class="meal-stat-value">${totalCarbs.toFixed(1)}g</div>
+                            <div class="meal-stat-label">Carbs</div>
+                        </div>
+                        <div class="meal-stat">
+                            <div class="meal-stat-value">${totalFat.toFixed(1)}g</div>
+                            <div class="meal-stat-label">Fat</div>
+                        </div>
+                    </div>
+                    <div class="meal-summary-sub">~${totalWeight}g total estimated weight</div>
+                </div>
+            `;
+            html = mealSummary + html;
+        }
+
+        resultDisplay.innerHTML = html;
     }
 
     function nutrientCard(label, value, unit) {
@@ -586,15 +661,79 @@
             startDetection(); // run once immediately
             autoScanInterval = setInterval(() => {
                 if (!isDetecting) startDetection();
-            }, 30000);  // 30s interval to reduce free-tier quota pressure
+            }, 45000);  // 45s interval to stay well within free-tier quota
         }
     }
 
+    // ── Image Upload ─────────────────────────────────────────
+    function handleUpload() {
+        fileInput.click();
+    }
+
+    function processUploadedFile(file) {
+        if (!file || !file.type.startsWith("image/")) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+                // Resize on canvas to match MAX_SEND_SIZE (same as webcam)
+                const ratio = Math.min(MAX_SEND_SIZE / img.width, MAX_SEND_SIZE / img.height, 1);
+                const w = Math.round(img.width * ratio);
+                const h = Math.round(img.height * ratio);
+
+                const offscreen = document.createElement("canvas");
+                offscreen.width = w;
+                offscreen.height = h;
+                const octx = offscreen.getContext("2d");
+                octx.drawImage(img, 0, 0, w, h);
+                const resizedDataUrl = offscreen.toDataURL("image/jpeg", 0.75);
+
+                // Show preview in the camera frame (use original for display quality)
+                uploadPreview.src = e.target.result;
+                uploadPreview.classList.remove("hidden");
+                video.style.display = "none";
+                cameraStatus.classList.add("hidden-status");
+
+                // Send to server for detection
+                isDetecting = true;
+                detectBtn.disabled = true;
+                showPanel("loading");
+                scanOverlay.classList.remove("hidden");
+                detectBtn.querySelector(".btn-label").textContent = "⏳ Scanning...";
+                detectBtn.classList.add("scanning");
+
+                socket.emit("detect_frame", { image: resizedDataUrl });
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function restoreCamera() {
+        uploadPreview.classList.add("hidden");
+        uploadPreview.src = "";
+        video.style.display = "";
+    }
+
     // ── Event Listeners ──────────────────────────────────────
-    detectBtn.addEventListener("click", startDetection);
-    autoDetectBtn.addEventListener("click", toggleAutoScan);
+    detectBtn.addEventListener("click", () => {
+        restoreCamera();
+        startDetection();
+    });
+    autoDetectBtn.addEventListener("click", () => {
+        restoreCamera();
+        toggleAutoScan();
+    });
     retryBtn.addEventListener("click", startDetection);
     clearHistoryBtn.addEventListener("click", clearHistory);
+    uploadBtn.addEventListener("click", handleUpload);
+    fileInput.addEventListener("change", (e) => {
+        if (e.target.files.length > 0) {
+            processUploadedFile(e.target.files[0]);
+            fileInput.value = ""; // reset so the same file can be re-selected
+        }
+    });
 
     // Keyboard shortcut: Space to detect
     document.addEventListener("keydown", (e) => {
