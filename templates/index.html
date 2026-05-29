@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Real-time calorie detection for fruits and vegetables using AI-powered webcam analysis">
+    <title>NutriScan — AI Calorie Detector</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="ambient-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <header id="main-header">
+        <div class="header-inner">
+            <div class="logo">
+                <div class="logo-icon">🍎</div>
+                <span class="logo-text">NutriScan</span>
+                <span class="logo-badge">AI</span>
+            </div>
+            <div class="header-status" id="connectionStatus">
+                <span class="status-dot"></span>
+                <span class="status-text">Initializing...</span>
+            </div>
+        </div>
+    </header>
+
+    <main id="app-main">
+        <section class="camera-section" id="cameraSection">
+            <div class="camera-container">
+                <div class="camera-frame">
+                    <video id="webcamFeed" autoplay playsinline muted></video>
+                    <canvas id="captureCanvas" style="display:none;"></canvas>
+                    <div class="scan-overlay hidden" id="scanOverlay">
+                        <div class="scan-line"></div>
+                    </div>
+                    <div class="scan-corners">
+                        <span class="corner tl"></span>
+                        <span class="corner tr"></span>
+                        <span class="corner bl"></span>
+                        <span class="corner br"></span>
+                    </div>
+                    <div class="camera-status" id="cameraStatus">
+                        <div class="camera-status-icon">📷</div>
+                        <p>Starting camera...</p>
+                    </div>
+                </div>
+                <div class="camera-controls">
+                    <button class="btn btn-detect" id="detectBtn" disabled>
+                        <span class="btn-label">🔍 Detect Calories</span>
+                    </button>
+                    <button class="btn btn-auto" id="autoDetectBtn" disabled>
+                        <span class="btn-label">🔄 Auto Scan</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="results-section" id="resultsSection">
+            <div class="empty-state" id="emptyState">
+                <div class="empty-icon">🥗</div>
+                <h2>Ready to Scan</h2>
+                <p>Hold a fruit or vegetable in front of your camera and press <strong>Detect Calories</strong>.</p>
+                <div class="tip-cards">
+                    <div class="tip-card"><span>💡</span><span>Hold item steady & close</span></div>
+                    <div class="tip-card"><span>☀️</span><span>Good lighting helps</span></div>
+                    <div class="tip-card"><span>🎯</span><span>AI ignores backgrounds</span></div>
+                </div>
+            </div>
+            <div class="loading-state hidden" id="loadingState">
+                <div class="pulse-ring"><div class="pulse-core"></div></div>
+                <p class="loading-text">Analyzing with AI...</p>
+            </div>
+            <div class="result-display hidden" id="resultDisplay"></div>
+            <div class="error-state hidden" id="errorState">
+                <div class="error-icon">⚠️</div>
+                <p id="errorMessage">Something went wrong</p>
+                <button class="btn btn-retry" id="retryBtn">Try Again</button>
+            </div>
+            <div class="no-detect-state hidden" id="noDetectState">
+                <div class="no-detect-icon">🔍</div>
+                <h3>No Food Detected</h3>
+                <p id="noDetectMessage">Hold a fruit or vegetable in front of the camera.</p>
+            </div>
+        </section>
+    </main>
+
+    <aside class="history-panel" id="historyPanel">
+        <div class="history-header">
+            <h3>📋 Scan History</h3>
+            <button class="btn-clear" id="clearHistoryBtn" title="Clear">🗑️</button>
+        </div>
+        <div class="history-list" id="historyList">
+            <p class="history-empty">No scans yet</p>
+        </div>
+        <div class="history-total" id="historyTotal">
+            <span>Total Calories</span>
+            <span class="total-value" id="totalCalories">0 kcal</span>
+        </div>
+    </aside>
+
+    <footer id="main-footer">
+        <p>NutriScan uses AI vision — calorie estimates are approximate</p>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
