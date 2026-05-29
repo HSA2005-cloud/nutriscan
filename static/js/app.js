@@ -11,7 +11,7 @@
     const video = $("#webcamFeed");
     const canvas = $("#captureCanvas");
     const ctx = canvas.getContext("2d");
-    const detectBtn = $("#detectBtn");
+    const captureBtn = $("#captureBtn");
     const autoDetectBtn = $("#autoDetectBtn");
     const scanOverlay = $("#scanOverlay");
     const cameraStatus = $("#cameraStatus");
@@ -34,6 +34,11 @@
     const fileInput = $("#fileInput");
     const uploadPreview = $("#uploadPreview");
 
+    // Confirm controls
+    const confirmControls = $("#confirmControls");
+    const confirmBtn = $("#confirmBtn");
+    const retakeBtn = $("#retakeBtn");
+
     // History
     const historyPanel = $("#historyPanel");
     const historyList = $("#historyList");
@@ -50,6 +55,8 @@
     let cooldownUntil = 0;       // timestamp when cooldown expires
     let cooldownTimer = null;    // interval for countdown display
     let localNutritionDB = null; // cached database for interactive corrections
+    let stagedImage = null;      // image waiting for user confirmation
+    let lastSentImage = null;    // last image sent (for retries)
 
     const COOLDOWN_SECS = 12;    // match server-side MIN_REQUEST_INTERVAL
     const MAX_SEND_SIZE = 512;    // max image dimension sent to server (matches server-side MAX_IMAGE_SIZE)
@@ -191,7 +198,7 @@
                 canvas.height = Math.round(video.videoHeight * ratio);
                 cameraReady = true;
                 cameraStatus.classList.add("hidden-status");
-                detectBtn.disabled = false;
+                captureBtn.disabled = false;
                 autoDetectBtn.disabled = false;
             };
 
@@ -214,46 +221,71 @@
         }
     }
 
-    // ── Capture & Detect ─────────────────────────────────────
+    // ── Capture & Preview ─────────────────────────────────────
     function captureFrame() {
         if (!cameraReady) return null;
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        return canvas.toDataURL("image/jpeg", 0.75);  // slightly smaller payload to improve speed
+        return canvas.toDataURL("image/jpeg", 0.75);
     }
 
-    function startDetection() {
-        if (isDetecting || !cameraReady) return;
+    function capturePreview() {
+        if (!cameraReady) return;
+        const frame = captureFrame();
+        if (!frame) return;
+
+        // Show the captured frame as an image preview (freeze the camera)
+        uploadPreview.src = frame;
+        uploadPreview.classList.remove("hidden");
+        video.style.display = "none";
+
+        stagedImage = frame;
+        showConfirmControls(true);
+    }
+
+    function showConfirmControls(show) {
+        if (show) {
+            confirmControls.classList.remove("hidden");
+            captureBtn.disabled = true;
+            uploadBtn.disabled = true;
+        } else {
+            confirmControls.classList.add("hidden");
+            captureBtn.disabled = false;
+            uploadBtn.disabled = false;
+        }
+    }
+
+    function retake() {
+        stagedImage = null;
+        uploadPreview.classList.add("hidden");
+        uploadPreview.src = "";
+        video.style.display = "";
+        showConfirmControls(false);
+    }
+
+    function sendToBackend() {
+        if (isDetecting || !stagedImage) return;
 
         // Client-side cooldown check
         const now = Date.now();
         const remaining = Math.ceil((cooldownUntil - now) / 1000);
-        if (remaining > 0) {
-            // Already in cooldown, don't send
-            return;
-        }
+        if (remaining > 0) return;
 
         isDetecting = true;
-        detectBtn.disabled = true;
-
-        const frame = captureFrame();
-        if (!frame) {
-            isDetecting = false;
-            detectBtn.disabled = false;
-            return;
-        }
+        lastSentImage = stagedImage;
 
         // UI: show scanning state
         showPanel("loading");
         scanOverlay.classList.remove("hidden");
-        detectBtn.querySelector(".btn-label").textContent = "⏳ Scanning...";
-        detectBtn.classList.add("scanning");
+        confirmBtn.disabled = true;
+        confirmBtn.querySelector(".btn-label").textContent = "⏳ Scanning...";
+        confirmBtn.classList.add("scanning");
 
-        socket.emit("detect_frame", { image: frame });
+        socket.emit("detect_frame", { image: stagedImage });
     }
 
     function startCooldown(seconds) {
         cooldownUntil = Date.now() + seconds * 1000;
-        detectBtn.disabled = true;
+        confirmBtn.disabled = true;
 
         if (cooldownTimer) clearInterval(cooldownTimer);
         cooldownTimer = setInterval(() => {
@@ -261,10 +293,10 @@
             if (left <= 0) {
                 clearInterval(cooldownTimer);
                 cooldownTimer = null;
-                detectBtn.disabled = false;
-                detectBtn.querySelector(".btn-label").textContent = "🔍 Detect Calories";
+                confirmBtn.disabled = false;
+                confirmBtn.querySelector(".btn-label").textContent = "✅ Confirm & Scan";
             } else {
-                detectBtn.querySelector(".btn-label").textContent = `⏳ Wait ${left}s`;
+                confirmBtn.querySelector(".btn-label").textContent = `⏳ Wait ${left}s`;
             }
         }, 500);
     }
@@ -272,14 +304,15 @@
     function handleDetectionResult(data) {
         isDetecting = false;
         scanOverlay.classList.add("hidden");
-        detectBtn.classList.remove("scanning");
-        detectBtn.querySelector(".btn-label").textContent = "🔍 Detect Calories";
+        confirmBtn.classList.remove("scanning");
+        confirmBtn.querySelector(".btn-label").textContent = "✅ Confirm & Scan";
+        confirmBtn.disabled = false;
 
         if (data.error) {
             if (data.rate_limited) {
                 startCooldown(data.retry_after || COOLDOWN_SECS);
             } else {
-                detectBtn.disabled = false;
+                confirmBtn.disabled = false;
             }
             showPanel("error");
             errorMessage.textContent = data.message || "Detection failed";
@@ -289,7 +322,7 @@
         if (!data.detected) {
             showPanel("nodetect");
             noDetectMessage.textContent =
-                data.message || "No fruits or vegetables detected.";
+                data.message || "No food detected. Try a clearer photo.";
             startCooldown(COOLDOWN_SECS);
             return;
         }
@@ -689,57 +722,46 @@
                 octx.drawImage(img, 0, 0, w, h);
                 const resizedDataUrl = offscreen.toDataURL("image/jpeg", 0.75);
 
-                // Show preview in the camera frame (use original for display quality)
+                // Show preview only — don't send yet
                 uploadPreview.src = e.target.result;
                 uploadPreview.classList.remove("hidden");
                 video.style.display = "none";
                 cameraStatus.classList.add("hidden-status");
 
-                // Send to server for detection
-                isDetecting = true;
-                detectBtn.disabled = true;
-                showPanel("loading");
-                scanOverlay.classList.remove("hidden");
-                detectBtn.querySelector(".btn-label").textContent = "⏳ Scanning...";
-                detectBtn.classList.add("scanning");
-
-                socket.emit("detect_frame", { image: resizedDataUrl });
+                stagedImage = resizedDataUrl;
+                showConfirmControls(true);
             };
             img.src = e.target.result;
         };
         reader.readAsDataURL(file);
     }
 
-    function restoreCamera() {
-        uploadPreview.classList.add("hidden");
-        uploadPreview.src = "";
-        video.style.display = "";
-    }
-
     // ── Event Listeners ──────────────────────────────────────
-    detectBtn.addEventListener("click", () => {
-        restoreCamera();
-        startDetection();
+    captureBtn.addEventListener("click", capturePreview);
+    confirmBtn.addEventListener("click", sendToBackend);
+    retakeBtn.addEventListener("click", retake);
+    autoDetectBtn.addEventListener("click", toggleAutoScan);
+    retryBtn.addEventListener("click", () => {
+        sendToBackend();
     });
-    autoDetectBtn.addEventListener("click", () => {
-        restoreCamera();
-        toggleAutoScan();
-    });
-    retryBtn.addEventListener("click", startDetection);
     clearHistoryBtn.addEventListener("click", clearHistory);
     uploadBtn.addEventListener("click", handleUpload);
     fileInput.addEventListener("change", (e) => {
         if (e.target.files.length > 0) {
             processUploadedFile(e.target.files[0]);
-            fileInput.value = ""; // reset so the same file can be re-selected
+            fileInput.value = "";
         }
     });
 
-    // Keyboard shortcut: Space to detect
+    // Keyboard shortcut: Space to capture
     document.addEventListener("keydown", (e) => {
         if (e.code === "Space" && e.target === document.body) {
             e.preventDefault();
-            startDetection();
+            if (stagedImage) {
+                sendToBackend();
+            } else {
+                capturePreview();
+            }
         }
     });
 

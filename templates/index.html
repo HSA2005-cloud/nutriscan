@@ -53,8 +53,8 @@
                     </div>
                 </div>
                 <div class="camera-controls">
-                    <button class="btn btn-detect" id="detectBtn" disabled>
-                        <span class="btn-label">🔍 Detect Calories</span>
+                    <button class="btn btn-detect" id="captureBtn" disabled>
+                        <span class="btn-label">📸 Capture</span>
                     </button>
                     <button class="btn btn-upload" id="uploadBtn">
                         <span class="btn-label">📁 Upload Photo</span>
@@ -62,6 +62,14 @@
                     <input type="file" id="fileInput" accept="image/*" style="display:none;">
                     <button class="btn btn-auto" id="autoDetectBtn" disabled>
                         <span class="btn-label">🔄 Auto Scan</span>
+                    </button>
+                </div>
+                <div class="camera-controls confirm-controls hidden" id="confirmControls">
+                    <button class="btn btn-confirm" id="confirmBtn">
+                        <span class="btn-label">✅ Confirm & Scan</span>
+                    </button>
+                    <button class="btn btn-retake" id="retakeBtn">
+                        <span class="btn-label">🔄 Retake</span>
                     </button>
                 </div>
             </div>

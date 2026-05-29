@@ -536,6 +536,42 @@ body {
     box-shadow: var(--shadow-hover);
 }
 .btn-upload:active { transform: translateY(0); }
+.btn-upload:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+/* ── Confirm & Retake Buttons ────────────────────────────── */
+.confirm-controls {
+    animation: slideDown 0.3s ease;
+}
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.btn-confirm {
+    flex: 1;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #FFF;
+    box-shadow: 0 4px 20px rgba(34, 197, 94, 0.3);
+    font-size: 15px;
+}
+.btn-confirm:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(34, 197, 94, 0.4);
+}
+.btn-confirm:active:not(:disabled) { transform: translateY(0); }
+.btn-confirm.scanning {
+    background: linear-gradient(135deg, var(--purple-400), var(--purple-600));
+    box-shadow: 0 4px 20px rgba(139, 92, 246, 0.3);
+}
+.btn-retake {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-card);
+}
+.btn-retake:hover {
+    border-color: var(--purple-400);
+    background: var(--surface-2);
+}
 
 /* ── Upload Preview ──────────────────────────────────────── */
 .upload-preview {

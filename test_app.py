@@ -194,7 +194,8 @@ class TestFlaskRoutes(unittest.TestCase):
         resp = self.client.get("/")
         html = resp.data.decode("utf-8")
         required_ids = [
-            "webcamFeed", "captureCanvas", "detectBtn", "autoDetectBtn",
+            "webcamFeed", "captureCanvas", "captureBtn", "autoDetectBtn",
+            "confirmBtn", "retakeBtn", "confirmControls", "fileInput",
             "scanOverlay", "cameraStatus", "connectionStatus",
             "emptyState", "loadingState", "resultDisplay",
             "errorState", "errorMessage", "noDetectState", "noDetectMessage",
