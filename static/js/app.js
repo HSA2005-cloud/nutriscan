@@ -43,6 +43,8 @@
     const historyPanel = $("#historyPanel");
     const historyList = $("#historyList");
     const clearHistoryBtn = $("#clearHistoryBtn");
+    const closeHistoryBtn = $("#closeHistoryBtn");
+    const toggleHistoryBtn = $("#toggleHistoryBtn");
     const totalCaloriesEl = $("#totalCalories");
 
     // ── State ────────────────────────────────────────────────
@@ -533,11 +535,6 @@
                     ${nutrientCard("Protein", n.protein_g, "g")}
                     ${nutrientCard("Carbs", n.carbs_g, "g")}
                     ${nutrientCard("Fat", n.fat_g, "g")}
-                    ${nutrientCard("Fiber", n.fiber_g, "g")}
-                    ${nutrientCard("Sugar", n.sugar_g, "g")}
-                    ${nutrientCard("Vit C", n.vitamin_c_mg, "mg")}
-                    ${nutrientCard("Potassium", n.potassium_mg, "mg")}
-                    ${nutrientCard("Weight", item.estimated_weight_g, "g")}
                 </div>
 
                 ${item.health_benefits && item.health_benefits.length
@@ -547,11 +544,6 @@
                             ${item.health_benefits.map((b) => `<span class="benefit-tag">${b}</span>`).join("")}
                         </div>
                     </div>`
-                    : ""
-                }
-
-                ${item.fun_fact
-                    ? `<div class="fun-fact"><strong>💡 Fun Fact:</strong> ${item.fun_fact}</div>`
                     : ""
                 }
             `;
@@ -670,15 +662,15 @@
 
         totalCaloriesEl.textContent = totalCalories + " kcal";
 
-        // Open history panel when items exist
-        historyPanel.classList.add("open");
+        // Removed auto-open so it doesn't block results automatically
+        // document.body.classList.add("sidebar-open");
     }
 
     function clearHistory() {
         scanHistory = [];
         totalCalories = 0;
         renderHistory();
-        historyPanel.classList.remove("open");
+        document.body.classList.remove("sidebar-open");
     }
 
     // ── Auto Scan ────────────────────────────────────────────
@@ -745,6 +737,8 @@
         sendToBackend();
     });
     clearHistoryBtn.addEventListener("click", clearHistory);
+    closeHistoryBtn.addEventListener("click", () => document.body.classList.remove("sidebar-open"));
+    toggleHistoryBtn.addEventListener("click", () => document.body.classList.toggle("sidebar-open"));
     uploadBtn.addEventListener("click", handleUpload);
     fileInput.addEventListener("change", (e) => {
         if (e.target.files.length > 0) {

@@ -113,7 +113,7 @@ If no food: {"detected":false,"message":"No food items detected in the image."}
 
 Rules:
 - Be specific: distinguish moosambi vs lemon, paneer vs tofu, basmati vs brown rice
-- For dishes: list the main dish AND its key visible ingredients separately (e.g. for a caesar salad: "Caesar Salad" + "Romaine Lettuce" + "Parmesan" + "Croutons")
+- For dishes: If you can clearly identify the individual ingredients (e.g. Patty, Cheese, Bun, Tomato), list ONLY the individual ingredients so their calories can be accurately summed. Do NOT list the overall dish as a separate item to avoid double-counting calories. If you cannot identify the ingredients, just list the overall dish.
 - Estimate weight visually (apple~180g, roti~40g, bowl of rice~200g, chicken breast~150g)
 - Return ONLY JSON"""
 
