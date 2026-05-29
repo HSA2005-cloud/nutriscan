@@ -181,7 +181,7 @@
 
         if (!stream) {
             console.error("All camera constraints failed:", error);
-            cameraStatus.querySelector(".camera-status-icon").innerHTML = '<svg viewBox="0 0 48 48" width="48" height="48" fill="none"><circle cx="24" cy="24" r="20" stroke="var(--danger)" stroke-width="2"/><path d="M16 16l16 16M32 16L16 32" stroke="var(--danger)" stroke-width="2.5" stroke-linecap="round"/></svg>';
+            cameraStatus.querySelector(".camera-status-icon").innerHTML = 'Error';
             cameraStatus.querySelector("p").textContent =
                 "Camera access denied or unavailable. Please check permissions.";
             return;
@@ -218,7 +218,7 @@
 
         } catch (err) {
             console.error("Stream assignment error:", err);
-            cameraStatus.querySelector(".camera-status-icon").innerHTML = '<svg viewBox="0 0 48 48" width="48" height="48" fill="none"><circle cx="24" cy="24" r="20" stroke="var(--danger)" stroke-width="2"/><path d="M16 16l16 16M32 16L16 32" stroke="var(--danger)" stroke-width="2.5" stroke-linecap="round"/></svg>';
+            cameraStatus.querySelector(".camera-status-icon").innerHTML = 'Error';
             cameraStatus.querySelector("p").textContent = "Error initializing camera stream.";
         }
     }
@@ -344,7 +344,6 @@
                 const emoji = getFoodEmoji(key);
                 gridHtml += `
                     <button class="offline-card ${isSelected}" data-food="${key}">
-                        <span class="offline-card-emoji">${emoji}</span>
                         <span class="offline-card-name">${key}</span>
                     </button>
                 `;
@@ -443,7 +442,6 @@
             const emoji = getFoodEmoji(key);
             gridHtml += `
                 <button class="offline-card ${isSelected}" data-food="${key}">
-                    <span class="offline-card-emoji">${emoji}</span>
                     <span class="offline-card-name">${key}</span>
                 </button>
             `;
@@ -518,7 +516,6 @@
 
             return `
                 <div class="result-header">
-                    <div class="result-emoji">${emoji}</div>
                     <div class="result-info">
                         <div class="result-name">${item.name}</div>
                         <div class="result-category">${item.category || "food"}</div>
@@ -539,7 +536,7 @@
 
                 ${item.health_benefits && item.health_benefits.length
                     ? `<div class="benefits-section">
-                        <div class="benefits-title">✨ Health Benefits</div>
+                        <div class="benefits-title">Health Benefits</div>
                         <div class="benefits-list">
                             ${item.health_benefits.map((b) => `<span class="benefit-tag">${b}</span>`).join("")}
                         </div>
@@ -560,7 +557,6 @@
             const mealSummary = `
                 <div class="meal-summary">
                     <div class="meal-summary-header">
-                        <span class="meal-summary-icon">🍽️</span>
                         <span class="meal-summary-title">Meal Total — ${items.length} items detected</span>
                     </div>
                     <div class="meal-summary-grid">
@@ -649,7 +645,6 @@
                 });
                 return `
                 <div class="history-item">
-                    <div class="history-item-emoji">${h.emoji}</div>
                     <div class="history-item-info">
                         <div class="history-item-name">${h.name}</div>
                         <div class="history-item-time">${time}</div>

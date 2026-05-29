@@ -36,7 +36,7 @@
     --radius: 12px;
     --radius-sm: 8px;
     --radius-xs: 4px;
-    --font: 'Times New Roman', Times, serif;
+    --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --mono: 'JetBrains Mono', monospace;
     --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -134,13 +134,14 @@ body.sidebar-open {
 .btn-header-action {
     background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: var(--radius-xs);
+    border-radius: var(--radius-sm);
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
-    width: 32px; height: 32px;
-    color: var(--text-dim);
+    height: 32px; padding: 0 16px;
+    font-size: 13px; font-weight: 600;
+    color: var(--text);
     transition: all var(--transition);
-    margin-left: 8px;
+    margin-left: 12px;
 }
 .btn-header-action:hover {
     background: var(--surface-3);
