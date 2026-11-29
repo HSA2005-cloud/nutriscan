@@ -1,0 +1,49 @@
+class_name,food_code,match_type,notes
+aloo_gobi,ASC171,exact,Potato cauliflower (Aloo gobhi)
+aloo_masala,ASC178,approximate,Dry potato (Sookhe aloo) - no 'aloo masala' entry
+bhindi_masala,BFP269,close,Okra fry (Bhindi sabzi)
+biryani,ASC122,approximate,Mutton biryani - averaged with vegetable biryani; no chicken biryani entry
+biryani,ASC123,approximate,Vegetable biryani
+burger,ASC375,approximate,Vegetable burger - no generic burger entry
+butter_naan,ASC142,close,Plain naan - no butter naan entry
+chai,ASC001,exact,Hot tea (Garam chai)
+chapati,ASC096,exact,Chapati/Roti
+chicken_curry,ASC240,exact,Chicken curry
+chole,BFP185,close,Kabuli channa curry - averaged with safed channa curry
+chole,ASC162,close,Chickpeas curry (Safed channa curry)
+chole_bhature,ASC143,approximate,Bhatura only - chole not included
+coconut_chutney,ASC386,exact,Coconut chutney
+dal_makhani,OSR139,exact,Dal makhani
+dhokla,ASC474,exact,Dhokla
+dum_aloo,ASC214,exact,Dum aloo
+fish_curry,ASC246,exact,Fish curry (Machli curry)
+fried_rice,ASC129,close,Chinese fried rice
+ghevar,,none,No ghevar entry in INDB
+green_chutney,ASC387,exact,Mint and coriander chutney
+gulab_jamun,ASC348,exact,Gulab jamun with khoya - averaged with milk powder version
+gulab_jamun,BFP386,exact,Gulab jamun with milk powder
+idli,ASC144,exact,Idli
+jalebi,,none,No jalebi entry in INDB
+kaathi_rolls,ASC149,close,Paneer kaathi roll - filling may differ
+kadai_paneer,ASC226,exact,Kadhai paneer
+kebab,BFP199,approximate,Mutton seekh kebab - generic kebab not available
+kheer,ASC282,exact,Rice kheer
+kulfi,ASC321,exact,Kulfi
+lassi,ASC021,close,Sweet lassi
+masala_dosa,ASC146,exact,Masala dosa
+modak,,none,No modak entry in INDB
+momos,,none,No momo/dumpling entry in INDB
+mutton_curry,BFP194,approximate,Mutton korma - averaged with mutton do piaza; no plain mutton curry
+mutton_curry,ASC234,approximate,Mutton do piaza
+paani_puri,,none,No pani puri entry in INDB
+pakode,ASC354,close,Mixed vegetable pakora
+palak_paneer,ASC215,exact,Spinach paneer (Palak paneer)
+pav_bhaji,OSR112,exact,Pav bhaji
+pizza,ASC376,close,Cheese pizza - averaged with generic pizza
+pizza,BFP122,close,Pizza
+poha,BFP044,exact,Poha
+rajma_curry,ASC165,exact,Kidney bean curry (Rajmah curry)
+ras_malai,BFP393,exact,Rasmalai
+samosa,ASC361,close,Potato samosa
+shahi_paneer,ASC221,exact,Shahi paneer
+white_rice,ASC113,exact,Boiled rice (Uble chawal)

@@ -19,6 +19,8 @@ from dotenv import load_dotenv
 from PIL import Image
 import google.generativeai as genai
 
+from verifier import verifier
+
 # ── Config ────────────────────────────────────────────────────────────────────
 load_dotenv()
 
@@ -31,8 +33,9 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 gemini_model = None
 
 if GEMINI_API_KEY and GEMINI_API_KEY != "your_gemini_api_key_here":
-    genai.configure(api_key=GEMINI_API_KEY)
-    gemini_model = genai.GenerativeModel("gemini-2.0-flash-lite")
+    # REST transport: the default gRPC transport hangs on some macOS setups
+    genai.configure(api_key=GEMINI_API_KEY, transport="rest")
+    gemini_model = genai.GenerativeModel("gemini-2.5-flash-lite")
     print("✅ Gemini Vision API configured successfully")
 else:
     print("⚠️  No Gemini API key found. Create a .env file with GEMINI_API_KEY=your_key")
@@ -126,14 +129,14 @@ def generate_with_fallback(image):
     """Try to generate content using multiple Gemini models.
     
     Each model has its OWN separate quota bucket on the free tier,
-    so if gemini-2.0-flash-lite is exhausted, gemini-2.0-flash may
+    so if gemini-2.5-flash-lite is exhausted, gemini-3.1-flash-lite may
     still have quota remaining. We try cheapest models first.
     """
     models_to_try = [
-        "gemini-2.0-flash-lite",   # cheapest, try first
-        "gemini-2.0-flash",        # slightly more capable
-        "gemini-2.5-flash-lite",   # newer lite model, separate quota
-        "gemini-2.5-flash",        # newest flash, separate quota
+        "gemini-2.5-flash-lite",   # cheapest, try first
+        "gemini-3.1-flash-lite",   # separate quota bucket
+        "gemini-3.5-flash-lite",   # newer lite model
+        "gemini-2.5-flash",        # more capable fallback
     ]
     
     last_err = None
@@ -148,7 +151,8 @@ def generate_with_fallback(image):
                 generation_config=genai.types.GenerationConfig(
                     temperature=0.1,
                     max_output_tokens=2048,
-                )
+                ),
+                request_options={"timeout": 30},
             )
             if response and hasattr(response, 'text') and response.text:
                 print(f"✅ Success with {model_name}!")
@@ -221,6 +225,20 @@ NUTRITION_DB = {
 }
 
 
+# ── Dataset Verification ──────────────────────────────────────────────────────
+def verify_safely(image, result):
+    """Check Gemini's result against the trained model + INDB. Never raises:
+    a verification failure must not break the Gemini prediction."""
+    try:
+        t = time.time()
+        report = verifier.verify(image, result)
+        print(f"🧪 Verification: {report.get('summary', 'unavailable')} ({time.time() - t:.2f}s)")
+        return report
+    except Exception as e:
+        print(f"⚠️ Verification failed: {str(e)[:150]}")
+        return {"available": False, "reason": "Verification error"}
+
+
 # ── Routes ────────────────────────────────────────────────────────────────────
 @app.route("/")
 def index():
@@ -233,6 +251,7 @@ def status():
     """Check if the Gemini API is configured."""
     return jsonify({
         "gemini_configured": gemini_model is not None,
+        "verifier_available": verifier.available,
         "timestamp": datetime.now().isoformat()
     })
 
@@ -369,6 +388,7 @@ def handle_detect_frame(data):
             result["error"] = False
             result["offline_mode"] = False
             result["timestamp"] = datetime.now().isoformat()
+            result["verification"] = verify_safely(image, result)
             cache_result(image_hash, result)
 
         except Exception as api_err:
@@ -415,5 +435,14 @@ if __name__ == "__main__":
     print(f"  Gemini API: {'✅ Ready' if gemini_model else '❌ Not configured'}")
     print(f"  Server:     http://localhost:5001")
     print("=" * 60 + "\n")
+
+    # Load the local model + INDB in the background so the first scan isn't slow
+    def _preload():
+        ok = verifier.load()
+        print("🧪 Dataset verifier: " + ("✅ Ready" if ok else f"❌ Unavailable ({verifier.error})"))
+    # With debug=True the reloader runs this file twice; only load in the serving child process
+    if os.environ.get("WERKZEUG_RUN_MAIN") == "true":
+        import threading
+        threading.Thread(target=_preload, daemon=True).start()
 
     socketio.run(app, debug=True, host="0.0.0.0", port=5001, allow_unsafe_werkzeug=True)

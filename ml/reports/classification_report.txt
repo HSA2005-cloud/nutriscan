@@ -1,0 +1,49 @@
+                 precision    recall  f1-score   support
+
+      aloo_gobi       0.90      0.87      0.88        30
+    aloo_masala       0.87      0.90      0.89        30
+  bhindi_masala       0.97      0.95      0.96        60
+        biryani       0.91      0.98      0.94        60
+         burger       0.88      1.00      0.94        46
+    butter_naan       0.87      0.80      0.83        49
+           chai       0.97      0.97      0.97        87
+        chapati       0.79      0.80      0.80        91
+  chicken_curry       0.60      0.60      0.60        30
+          chole       0.89      0.85      0.87        60
+  chole_bhature       0.97      0.93      0.95       121
+coconut_chutney       0.90      0.90      0.90        30
+    dal_makhani       0.85      0.81      0.83       107
+         dhokla       0.91      0.92      0.91        73
+       dum_aloo       0.87      0.90      0.89        30
+     fish_curry       0.68      0.83      0.75        30
+     fried_rice       0.94      0.94      0.94        53
+         ghevar       0.96      0.90      0.93        30
+  green_chutney       0.92      0.80      0.86        30
+    gulab_jamun       0.98      1.00      0.99        43
+           idli       0.95      0.92      0.93       101
+         jalebi       0.96      0.91      0.94       104
+   kaathi_rolls       0.74      0.86      0.80        43
+   kadai_paneer       0.77      0.76      0.76        62
+          kebab       0.97      0.97      0.97        30
+          kheer       0.94      0.97      0.95        30
+          kulfi       0.94      0.97      0.95        63
+          lassi       0.97      0.93      0.95        30
+    masala_dosa       0.91      0.92      0.92        76
+          modak       1.00      1.00      1.00        26
+          momos       0.93      0.91      0.92        46
+   mutton_curry       0.74      0.93      0.82        30
+     paani_puri       0.89      0.89      0.89        19
+         pakode       0.87      0.76      0.81        71
+   palak_paneer       0.98      0.98      0.98        60
+      pav_bhaji       0.75      0.85      0.79        52
+          pizza       0.95      0.95      0.95        39
+           poha       0.97      0.93      0.95        60
+    rajma_curry       0.96      0.77      0.85        30
+      ras_malai       0.87      0.90      0.89        30
+         samosa       0.96      0.87      0.91        84
+   shahi_paneer       0.77      0.93      0.84        60
+     white_rice       0.83      0.80      0.81        60
+
+       accuracy                           0.89      2296
+      macro avg       0.89      0.89      0.89      2296
+   weighted avg       0.90      0.89      0.89      2296

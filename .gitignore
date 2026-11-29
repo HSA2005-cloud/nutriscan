@@ -1,1 +1,7 @@
 .env
+.venv/
+# ML artifacts that are large and reproducible
+ml/data/hf_cache/
+ml/data/images/
+ml/data/download.log
+__pycache__/

@@ -1,0 +1,278 @@
+{
+  "top1_accuracy": 0.8924216027874564,
+  "top3_accuracy": 0.9638501742160279,
+  "n_test": 2296,
+  "per_class": {
+    "aloo_gobi": {
+      "precision": 0.896551724137931,
+      "recall": 0.8666666666666667,
+      "f1-score": 0.8813559322033898,
+      "support": 30.0
+    },
+    "aloo_masala": {
+      "precision": 0.8709677419354839,
+      "recall": 0.9,
+      "f1-score": 0.8852459016393442,
+      "support": 30.0
+    },
+    "bhindi_masala": {
+      "precision": 0.9661016949152542,
+      "recall": 0.95,
+      "f1-score": 0.957983193277311,
+      "support": 60.0
+    },
+    "biryani": {
+      "precision": 0.9076923076923077,
+      "recall": 0.9833333333333333,
+      "f1-score": 0.944,
+      "support": 60.0
+    },
+    "burger": {
+      "precision": 0.8846153846153846,
+      "recall": 1.0,
+      "f1-score": 0.9387755102040817,
+      "support": 46.0
+    },
+    "butter_naan": {
+      "precision": 0.8666666666666667,
+      "recall": 0.7959183673469388,
+      "f1-score": 0.8297872340425532,
+      "support": 49.0
+    },
+    "chai": {
+      "precision": 0.9655172413793104,
+      "recall": 0.9655172413793104,
+      "f1-score": 0.9655172413793104,
+      "support": 87.0
+    },
+    "chapati": {
+      "precision": 0.7934782608695652,
+      "recall": 0.8021978021978022,
+      "f1-score": 0.7978142076502732,
+      "support": 91.0
+    },
+    "chicken_curry": {
+      "precision": 0.6,
+      "recall": 0.6,
+      "f1-score": 0.6,
+      "support": 30.0
+    },
+    "chole": {
+      "precision": 0.8947368421052632,
+      "recall": 0.85,
+      "f1-score": 0.8717948717948718,
+      "support": 60.0
+    },
+    "chole_bhature": {
+      "precision": 0.9741379310344828,
+      "recall": 0.9338842975206612,
+      "f1-score": 0.9535864978902954,
+      "support": 121.0
+    },
+    "coconut_chutney": {
+      "precision": 0.9,
+      "recall": 0.9,
+      "f1-score": 0.9,
+      "support": 30.0
+    },
+    "dal_makhani": {
+      "precision": 0.8529411764705882,
+      "recall": 0.8130841121495327,
+      "f1-score": 0.8325358851674641,
+      "support": 107.0
+    },
+    "dhokla": {
+      "precision": 0.9054054054054054,
+      "recall": 0.9178082191780822,
+      "f1-score": 0.9115646258503401,
+      "support": 73.0
+    },
+    "dum_aloo": {
+      "precision": 0.8709677419354839,
+      "recall": 0.9,
+      "f1-score": 0.8852459016393442,
+      "support": 30.0
+    },
+    "fish_curry": {
+      "precision": 0.6756756756756757,
+      "recall": 0.8333333333333334,
+      "f1-score": 0.746268656716418,
+      "support": 30.0
+    },
+    "fried_rice": {
+      "precision": 0.9433962264150944,
+      "recall": 0.9433962264150944,
+      "f1-score": 0.9433962264150944,
+      "support": 53.0
+    },
+    "ghevar": {
+      "precision": 0.9642857142857143,
+      "recall": 0.9,
+      "f1-score": 0.9310344827586207,
+      "support": 30.0
+    },
+    "green_chutney": {
+      "precision": 0.9230769230769231,
+      "recall": 0.8,
+      "f1-score": 0.8571428571428571,
+      "support": 30.0
+    },
+    "gulab_jamun": {
+      "precision": 0.9772727272727273,
+      "recall": 1.0,
+      "f1-score": 0.9885057471264368,
+      "support": 43.0
+    },
+    "idli": {
+      "precision": 0.9489795918367347,
+      "recall": 0.9207920792079208,
+      "f1-score": 0.9346733668341709,
+      "support": 101.0
+    },
+    "jalebi": {
+      "precision": 0.9595959595959596,
+      "recall": 0.9134615384615384,
+      "f1-score": 0.9359605911330049,
+      "support": 104.0
+    },
+    "kaathi_rolls": {
+      "precision": 0.74,
+      "recall": 0.8604651162790697,
+      "f1-score": 0.7956989247311828,
+      "support": 43.0
+    },
+    "kadai_paneer": {
+      "precision": 0.7704918032786885,
+      "recall": 0.7580645161290323,
+      "f1-score": 0.7642276422764228,
+      "support": 62.0
+    },
+    "kebab": {
+      "precision": 0.9666666666666667,
+      "recall": 0.9666666666666667,
+      "f1-score": 0.9666666666666667,
+      "support": 30.0
+    },
+    "kheer": {
+      "precision": 0.9354838709677419,
+      "recall": 0.9666666666666667,
+      "f1-score": 0.9508196721311475,
+      "support": 30.0
+    },
+    "kulfi": {
+      "precision": 0.9384615384615385,
+      "recall": 0.9682539682539683,
+      "f1-score": 0.953125,
+      "support": 63.0
+    },
+    "lassi": {
+      "precision": 0.9655172413793104,
+      "recall": 0.9333333333333333,
+      "f1-score": 0.9491525423728814,
+      "support": 30.0
+    },
+    "masala_dosa": {
+      "precision": 0.9090909090909091,
+      "recall": 0.9210526315789473,
+      "f1-score": 0.9150326797385621,
+      "support": 76.0
+    },
+    "modak": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 26.0
+    },
+    "momos": {
+      "precision": 0.9333333333333333,
+      "recall": 0.9130434782608695,
+      "f1-score": 0.9230769230769231,
+      "support": 46.0
+    },
+    "mutton_curry": {
+      "precision": 0.7368421052631579,
+      "recall": 0.9333333333333333,
+      "f1-score": 0.8235294117647058,
+      "support": 30.0
+    },
+    "paani_puri": {
+      "precision": 0.8947368421052632,
+      "recall": 0.8947368421052632,
+      "f1-score": 0.8947368421052632,
+      "support": 19.0
+    },
+    "pakode": {
+      "precision": 0.8709677419354839,
+      "recall": 0.7605633802816901,
+      "f1-score": 0.8120300751879699,
+      "support": 71.0
+    },
+    "palak_paneer": {
+      "precision": 0.9833333333333333,
+      "recall": 0.9833333333333333,
+      "f1-score": 0.9833333333333333,
+      "support": 60.0
+    },
+    "pav_bhaji": {
+      "precision": 0.7457627118644068,
+      "recall": 0.8461538461538461,
+      "f1-score": 0.7927927927927928,
+      "support": 52.0
+    },
+    "pizza": {
+      "precision": 0.9487179487179487,
+      "recall": 0.9487179487179487,
+      "f1-score": 0.9487179487179487,
+      "support": 39.0
+    },
+    "poha": {
+      "precision": 0.9655172413793104,
+      "recall": 0.9333333333333333,
+      "f1-score": 0.9491525423728814,
+      "support": 60.0
+    },
+    "rajma_curry": {
+      "precision": 0.9583333333333334,
+      "recall": 0.7666666666666667,
+      "f1-score": 0.8518518518518519,
+      "support": 30.0
+    },
+    "ras_malai": {
+      "precision": 0.8709677419354839,
+      "recall": 0.9,
+      "f1-score": 0.8852459016393442,
+      "support": 30.0
+    },
+    "samosa": {
+      "precision": 0.9605263157894737,
+      "recall": 0.8690476190476191,
+      "f1-score": 0.9125,
+      "support": 84.0
+    },
+    "shahi_paneer": {
+      "precision": 0.7671232876712328,
+      "recall": 0.9333333333333333,
+      "f1-score": 0.8421052631578947,
+      "support": 60.0
+    },
+    "white_rice": {
+      "precision": 0.8275862068965517,
+      "recall": 0.8,
+      "f1-score": 0.8135593220338984,
+      "support": 60.0
+    },
+    "accuracy": 0.8924216027874564,
+    "macro avg": {
+      "precision": 0.8891051886215144,
+      "recall": 0.8917711448991891,
+      "f1-score": 0.888826610856206,
+      "support": 2296.0
+    },
+    "weighted avg": {
+      "precision": 0.8959447185126772,
+      "recall": 0.8924216027874564,
+      "f1-score": 0.8928577758348066,
+      "support": 2296.0
+    }
+  }
+}

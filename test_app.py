@@ -704,8 +704,8 @@ class TestAppConfiguration(unittest.TestCase):
         """The generate_with_fallback function should try multiple models."""
         import inspect
         source = inspect.getsource(calorie_app.generate_with_fallback)
-        self.assertIn("gemini-2.0-flash-lite", source)
-        self.assertIn("gemini-2.0-flash", source)
+        self.assertIn("gemini-2.5-flash-lite", source)
+        self.assertIn("gemini-3.1-flash-lite", source)
         self.assertIn("gemini-2.5-flash", source)
 
 

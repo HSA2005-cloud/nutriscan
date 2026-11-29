@@ -181,7 +181,6 @@
 
         if (!stream) {
             console.error("All camera constraints failed:", error);
-            cameraStatus.querySelector(".camera-status-icon").innerHTML = 'Error';
             cameraStatus.querySelector("p").textContent =
                 "Camera access denied or unavailable. Please check permissions.";
             return;
@@ -218,7 +217,6 @@
 
         } catch (err) {
             console.error("Stream assignment error:", err);
-            cameraStatus.querySelector(".camera-status-icon").innerHTML = 'Error';
             cameraStatus.querySelector("p").textContent = "Error initializing camera stream.";
         }
     }
@@ -329,8 +327,8 @@
             return;
         }
 
-        // Render results
-        renderResults(data.items);
+        // Render results (Gemini's prediction + dataset verification)
+        renderResults(data.items, data.verification);
         
         // Add offline banner with interactive correction if running in offline mode
         if (data.offline_mode) {
@@ -507,26 +505,93 @@
         }
     }
 
-    function renderResults(items) {
+    // ── Escaping (model output is untrusted text) ────────────
+    function esc(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (c) => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+        })[c]);
+    }
+
+    // ── Dataset verification (trained model + INDB) ─────────
+    const FOOD_BADGES = {
+        verified:    ["verify-ok",   "✓ Verified by dataset model"],
+        mismatch:    ["verify-warn", "⚠ Dataset model disagrees"],
+        uncertain:   ["verify-info", "? Dataset model unsure"],
+        side_item:   ["verify-none", "Side item — dataset model checks the main dish only"],
+        not_covered: ["verify-none", "Not in the 43-class dataset"],
+    };
+
+    function verifyBadge(v) {
+        if (!v) return "";
+        const [cls, text] = FOOD_BADGES[v.food_status] || FOOD_BADGES.not_covered;
+        const match = v.matched_label && !["not_covered", "side_item"].includes(v.food_status)
+            ? ` <span class="verify-match">(${esc(v.matched_label)})</span>` : "";
+        return `<div class="verify-badge ${cls}">${text}${match}</div>`;
+    }
+
+    function calorieCheck(v, item) {
+        if (!v) return "";
+        const g = Math.round(item.calories_per_100g || 0);
+        const indb = v.indb_kcal_per_100g;
+        const lines = {
+            consistent:      ["verify-ok",   `✓ Calories match INDB: Gemini ${g} vs INDB ${indb} kcal/100g`],
+            differs:         ["verify-warn", `⚠ Calories differ from INDB: Gemini ${g} vs INDB ${indb} kcal/100g`],
+            unreliable_indb: ["verify-none", "INDB value for this dish is flagged as unreliable — calorie check skipped"],
+            no_indb_entry:   ["verify-none", "No INDB entry for this dish — calorie check skipped"],
+            no_gemini_value: ["verify-none", `INDB: ${indb} kcal/100g (Gemini gave no per-100g value)`],
+        };
+        const line = lines[v.calorie_status];
+        return line ? `<div class="calorie-check ${line[0]}">${line[1]}</div>` : "";
+    }
+
+    function datasetSummary(ver) {
+        if (!ver) return "";
+        if (!ver.available) {
+            return `<div class="dataset-check"><div class="dataset-check-title">Dataset check</div>
+                    <div class="dataset-check-note">Unavailable: ${esc(ver.reason || "local model not loaded")}</div></div>`;
+        }
+        if (!ver.local_top || !ver.local_top.length) return "";
+        const notes = {
+            verified:    "The trained model agrees with Gemini.",
+            mismatch:    "The trained model sees something different. This is a hint to double-check, not proof Gemini is wrong (model test accuracy: 89%).",
+            uncertain:   "The trained model is not confident about this image.",
+            not_covered: "Gemini's food isn't one of the 43 dataset classes, so the trained model can't confirm it.",
+            dish_identified: `Gemini listed ingredients or foods outside the 43 classes. The trained model identifies the whole dish as ${esc(ver.local_top[0].label)}.`,
+        };
+        const top = ver.local_top.map((t) =>
+            `<span class="dataset-pred">${esc(t.label)} <b>${Math.round(t.confidence * 100)}%</b></span>`).join("");
+        return `
+            <div class="dataset-check">
+                <div class="dataset-check-title">Dataset check — trained MobileNetV2 model</div>
+                <div class="dataset-preds">${top}</div>
+                <div class="dataset-check-note">${notes[ver.summary] || ""}</div>
+            </div>`;
+    }
+
+    function renderResults(items, verification) {
+        const vItems = (verification && verification.available && verification.items) || [];
         // Build individual item cards
-        let html = items.map((item) => {
-            const emoji = getFoodEmoji(item.name);
+        let html = items.map((item, idx) => {
             const n = item.nutrients || {};
             const conf = Math.round((item.confidence || 0.9) * 100);
+            const v = vItems[idx];
 
             return `
                 <div class="result-header">
                     <div class="result-info">
-                        <div class="result-name">${item.name}</div>
-                        <div class="result-category">${item.category || "food"}</div>
+                        <div class="result-name">${esc(item.name)}</div>
+                        <div class="result-category">${esc(item.category || "food")}</div>
                         <div class="result-confidence">${conf}% confidence</div>
+                        ${verifyBadge(v)}
                     </div>
                     <div class="result-calories">
                         <div class="calorie-value">${Math.round(item.estimated_total_calories || 0)}</div>
                         <div class="calorie-label">calories</div>
-                        <div class="calorie-sub">~${item.estimated_weight_g || "?"}g · ${item.calories_per_100g || "?"} kcal/100g</div>
+                        <div class="calorie-sub">~${esc(item.estimated_weight_g || "?")}g · ${esc(item.calories_per_100g || "?")} kcal/100g</div>
                     </div>
                 </div>
+
+                ${calorieCheck(v, item)}
 
                 <div class="nutrient-grid">
                     ${nutrientCard("Protein", n.protein_g, "g")}
@@ -538,7 +603,7 @@
                     ? `<div class="benefits-section">
                         <div class="benefits-title">Health Benefits</div>
                         <div class="benefits-list">
-                            ${item.health_benefits.map((b) => `<span class="benefit-tag">${b}</span>`).join("")}
+                            ${item.health_benefits.map((b) => `<span class="benefit-tag">${esc(b)}</span>`).join("")}
                         </div>
                     </div>`
                     : ""
@@ -583,7 +648,7 @@
             html = mealSummary + html;
         }
 
-        resultDisplay.innerHTML = html;
+        resultDisplay.innerHTML = datasetSummary(verification) + html;
     }
 
     function nutrientCard(label, value, unit) {
@@ -646,7 +711,7 @@
                 return `
                 <div class="history-item">
                     <div class="history-item-info">
-                        <div class="history-item-name">${h.name}</div>
+                        <div class="history-item-name">${esc(h.name)}</div>
                         <div class="history-item-time">${time}</div>
                     </div>
                     <div class="history-item-cal">${h.calories}</div>
@@ -669,6 +734,16 @@
     }
 
     // ── Auto Scan ────────────────────────────────────────────
+    function startDetection() {
+        // Skip if the camera isn't live, a scan is running, or the user is mid-confirmation
+        if (!cameraReady || isDetecting || stagedImage) return;
+        const frame = captureFrame();
+        if (!frame) return;
+        stagedImage = frame;
+        sendToBackend();
+        stagedImage = null;
+    }
+
     function toggleAutoScan() {
         if (autoScanInterval) {
             clearInterval(autoScanInterval);
