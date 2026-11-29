@@ -1,0 +1,3 @@
+# google-generativeai declares protobuf<6, but TensorFlow 2.21 needs protobuf>=6.31.
+# A newer protobuf runtime is compatible with older generated code; tested with Gemini REST calls.
+protobuf>=6.31.1,<7
